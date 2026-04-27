@@ -26,12 +26,15 @@ function addVirtualNeighbor(tree: TreeGrid, cell: Cell, neighbor: Cell) {
 function isAncestor(
   ancestorCandidate: TreeNode,
   node: TreeNode,
-  tree: TreeGrid
+  tree: TreeGrid,
 ): boolean {
   let currentNode: TreeNode = node;
   while (currentNode.parent) {
     const parentCell = tree[currentNode.parent.x][currentNode.parent.y];
-    if (parentCell.cellIndex.x === ancestorCandidate.cellIndex.x && parentCell.cellIndex.y === ancestorCandidate.cellIndex.y) {
+    if (
+      parentCell.cellIndex.x === ancestorCandidate.cellIndex.x &&
+      parentCell.cellIndex.y === ancestorCandidate.cellIndex.y
+    ) {
       return true;
     }
     currentNode = parentCell;
@@ -42,7 +45,7 @@ function isAncestor(
 function reverseParentLinks(
   tree: TreeGrid,
   changingCell: Cell,
-  neighborCell: Cell
+  neighborCell: Cell,
 ): void {
   removeVirtualNeighbor(tree, changingCell, neighborCell);
   let current: Cell = neighborCell;
@@ -67,7 +70,7 @@ function reverseParentLinks(
 //can also return cell that is removed and that is added with true case
 export function modifyMazeStructure(
   tree: TreeGrid,
-  changingCell: Cell
+  changingCell: Cell,
 ): boolean {
   const currentTreeNode = tree[changingCell.x][changingCell.y];
 
@@ -79,7 +82,7 @@ export function modifyMazeStructure(
 
   const neighborTreeNode = tree[neighborCell.x][neighborCell.y];
   const currentIsAncestor = isAncestor(currentTreeNode, neighborTreeNode, tree);
-  
+
   if (currentIsAncestor) {
     reverseParentLinks(tree, changingCell, neighborCell);
   } else {
