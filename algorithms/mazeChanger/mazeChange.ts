@@ -9,7 +9,7 @@ interface TreeNode {
 
 type TreeGrid = TreeNode[][];
 
-function removeNeighbor(tree: TreeGrid, cell: Cell, neighbor: Cell) {
+function removeVirtualNeighbor(tree: TreeGrid, cell: Cell, neighbor: Cell) {
   tree[cell.x][cell.y].virtualNeighbors = tree[cell.x][
     cell.y
   ].virtualNeighbors.filter((n) => n !== neighbor);
@@ -18,7 +18,7 @@ function removeNeighbor(tree: TreeGrid, cell: Cell, neighbor: Cell) {
   ].virtualNeighbors.filter((n) => n !== cell);
 }
 
-function addNeighbor(tree: TreeGrid, cell: Cell, neighbor: Cell) {
+function addVirtualNeighbor(tree: TreeGrid, cell: Cell, neighbor: Cell) {
   tree[cell.x][cell.y].virtualNeighbors.push(neighbor);
   tree[neighbor.x][neighbor.y].virtualNeighbors.push(cell);
 }
@@ -34,7 +34,7 @@ function isAncestor(
     if (parentCell.cellIndex.x === ancestorCandidate.cellIndex.x && parentCell.cellIndex.y === ancestorCandidate.cellIndex.y) {
       return true;
     }
-    currentNode = structuredClone(parentCell);
+    currentNode = parentCell;
   }
   return false;
 }
@@ -44,7 +44,7 @@ function reverseParentLinks(
   changingCell: Cell,
   neighborCell: Cell
 ): void {
-  removeNeighbor(tree, changingCell, neighborCell);
+  removeVirtualNeighbor(tree, changingCell, neighborCell);
   let current: Cell = neighborCell;
   let previous: Cell = changingCell;
 
@@ -61,7 +61,7 @@ function reverseParentLinks(
   }
   tree[current.x][current.y].parent = previous;
 
-  addNeighbor(tree, current, changingCell);
+  addVirtualNeighbor(tree, current, changingCell);
 }
 
 //can also return cell that is removed and that is added with true case
@@ -78,19 +78,14 @@ export function modifyMazeStructure(
   if (!neighborCell || !currentTreeNode.parent) return false;
 
   const neighborTreeNode = tree[neighborCell.x][neighborCell.y];
-
-  // console.log("Neighbor is ancestor of neighbor",isAncestor(neighborTreeNode, currentTreeNode, tree));
-  // console.log("Changing is ancester of neighbor",isAncestor(currentTreeNode, neighborTreeNode, tree));
-  if (
-    isAncestor(neighborTreeNode, currentTreeNode, tree) ||
-    (!isAncestor(currentTreeNode, neighborTreeNode, tree) &&
-      !isAncestor(neighborTreeNode, currentTreeNode, tree))
-  ) {
-    addNeighbor(tree, currentTreeNode.parent, changingCell);
-    currentTreeNode.parent = neighborCell;
-    removeNeighbor(tree, neighborCell, changingCell);
-  } else {
+  const currentIsAncestor = isAncestor(currentTreeNode, neighborTreeNode, tree);
+  
+  if (currentIsAncestor) {
     reverseParentLinks(tree, changingCell, neighborCell);
+  } else {
+    addVirtualNeighbor(tree, currentTreeNode.parent, changingCell);
+    currentTreeNode.parent = neighborCell;
+    removeVirtualNeighbor(tree, neighborCell, changingCell);
   }
 
   return true;
