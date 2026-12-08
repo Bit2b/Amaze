@@ -31,10 +31,12 @@ export default function primsAlgorithm(
   visited[randomCell.x][randomCell.y] = true;
 
   while (edges.length > 0) {
-    edges.sort(() => Math.random() - 0.5);
-    const edge = edges.shift()!;
+    const i = Math.floor(Math.random() * edges.length);
+    const edge = edges[i];
+    edges[i] = edges[edges.length - 1];
+    edges.pop();
 
-    const { cellA, cellB } = edge;
+    const { cellB } = edge;
     if (visited[cellB.x][cellB.y]) continue;
 
     visited[cellB.x][cellB.y] = true;
