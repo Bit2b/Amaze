@@ -8,7 +8,9 @@ export default function pathBfs(
   destination: Cell
 ): Cell[] {
   const height = maze.length;
-  const width = maze[0].length;
+  const width = maze[0]?.length ?? 0;
+  const inside = (c: Cell) => isInsideGrid(c.x, c.y, height, width);
+  if (!inside(source) || !inside(destination)) return [];
   const visited = Array.from({ length: height }, () =>
     Array(width).fill(false)
   );

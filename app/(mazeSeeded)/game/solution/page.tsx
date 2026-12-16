@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { type Cell } from '@/types';
 import { useDimensionsStore } from '@/store/dimensionsStore';
 import SolutionRenderer from './SolutionRenderer';
@@ -16,6 +17,14 @@ const Solution = () => {
     const { source, destination } = usePositionStore();
     const [path, setPath] = useState<Cell[]>([]);
     const [isRunning, setIsRunning] = useState(true);
+
+    const router = useRouter();
+    const hasGame = mazeResult.length > 0 &&
+        (source.x !== destination.x || source.y !== destination.y);
+
+    useEffect(() => {
+        if (!hasGame) router.replace('/game');
+    }, [hasGame, router]);
 
     const {
         handleNextStep,
